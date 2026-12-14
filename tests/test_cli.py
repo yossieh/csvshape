@@ -71,6 +71,16 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(r["counts"], dict(moved_column=2, missing_column=1, extra_column=1))
             self.assertEqual(r["invalid_rows"], 0)
 
+    def test_missing_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing-reference.csv"
+            r = self.check("a,b\n1,2\n", 2, "--against", str(path))
+            self.assertFalse(r["complete"])
+            self.assertEqual(r["counts"]["read_error"], 1)
+            self.assertTrue(any(issue["code"] == "read_error" and issue["source"] == "reference" for issue in r["issues"]))
+            self.assertNotIn(str(path), str(r))
+            self.assertNotIn("missing-reference", str(r))
+
     def test_randomized_roundtrip(self):
         rng = random.Random(42)
         out = io.StringIO(newline="")
