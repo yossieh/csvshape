@@ -35,6 +35,21 @@ python3 csvshape.py examples/clean.csv --key store --key id --require item
 PASS  2 rows, 0 invalid, 3 columns
 ```
 
+For [semicolon.csv](examples/semicolon.csv), quote the delimiter so the shell
+passes `;` to csvshape.
+
+```sh
+python3 csvshape.py examples/semicolon.csv --delimiter ";" --key id
+```
+
+```text
+FAIL  3 rows, 1 invalid, 2 columns
+  line 4  duplicate_key  first_line=2
+```
+
+The quotes in `"Paper; blue"` keep the semicolon inside one field. Line 4
+repeats the ID from line 2, so the command exits with status `1`.
+
 ## Install
 
 In a virtual environment, run `python -m pip install .` from the checkout.
